@@ -8661,3 +8661,185 @@ a.collection-tagline:hover {
     background: rgba(12, 8, 6, 0.35);
   }
 }
+
+/* ===== Footer: brand and social on the left, Shop / Help / hours columns, slim bottom bar ===== */
+.ks-footer {
+  display: flex;
+  flex-direction: column;
+  background: #0d0a08;
+  color: #cfc6bc;
+  font-family: 'Montserrat', 'Segoe UI', sans-serif;
+  border-top: 1px solid rgba(201, 164, 106, 0.35);
+}
+
+.ks-footer-inner {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: 48px;
+  width: min(1200px, 100%);
+  margin: 0 auto;
+  padding: 64px 32px 48px;
+  box-sizing: border-box;
+}
+
+.ks-footer-logo {
+  display: inline-block;
+  font-size: 22px;
+  letter-spacing: 6px;
+  color: #f5f1ec;
+  text-decoration: none;
+}
+
+.ks-footer-tagline {
+  margin: 16px 0 24px;
+  max-width: 300px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #a39a90;
+}
+
+.ks-footer-social {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ks-footer-social a {
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(245, 241, 236, 0.25);
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #f5f1ec;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.ks-footer-social a:hover {
+  background: #c9a46a;
+  border-color: #c9a46a;
+  color: #111;
+}
+
+.ks-footer-handle {
+  font-size: 13px;
+  color: #a39a90;
+}
+
+.ks-footer-heading {
+  margin: 0 0 20px;
+  padding-bottom: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #d9b77e;
+  border-bottom: 1px solid rgba(201, 164, 106, 0.25);
+}
+
+.ks-footer-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 11px;
+}
+
+.ks-footer-col a {
+  font-size: 14px;
+  color: #cfc6bc;
+  text-decoration: none;
+  transition: color 0.2s ease, padding-left 0.2s ease;
+}
+
+.ks-footer-col a:hover {
+  color: #fff;
+  padding-left: 4px;
+}
+
+.ks-footer-hours li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  color: #a39a90;
+}
+
+.ks-footer-hours strong {
+  font-size: 14px;
+  font-weight: 500;
+  color: #f5f1ec;
+}
+
+.ks-footer-bottom {
+  border-top: 1px solid rgba(245, 241, 236, 0.08);
+  padding: 18px 32px;
+  text-align: center;
+}
+
+.ks-footer-bottom p {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: #7d756d;
+}
+
+/* On the full-screen homepage the footer fills its screen; the bottom bar sits at the bottom */
+.fullpage .ks-footer {
+  min-height: 100%;
+}
+
+.fullpage .ks-footer-inner {
+  margin: auto;
+}
+
+@media (max-width: 900px) {
+  .ks-footer-inner {
+    grid-template-columns: 1fr 1fr;
+    gap: 36px 24px;
+    padding: 44px 24px 32px;
+  }
+
+  .ks-footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .ks-footer-inner {
+    gap: 28px 18px;
+    padding: 32px 20px 24px;
+  }
+
+  .ks-footer-logo {
+    font-size: 18px;
+    letter-spacing: 5px;
+  }
+
+  .ks-footer-tagline {
+    margin: 10px 0 16px;
+    font-size: 13px;
+  }
+
+  .ks-footer-heading {
+    margin-bottom: 12px;
+  }
+
+  .ks-footer-col ul {
+    gap: 8px;
+  }
+
+  .ks-footer-col a {
+    font-size: 13px;
+  }
+
+  /* hours take the full width under Shop and Help */
+  .ks-footer-col:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .ks-footer-hours {
+    grid-template-columns: 1fr 1fr;
+  }
+}
