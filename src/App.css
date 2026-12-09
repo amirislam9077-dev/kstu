@@ -8843,3 +8843,659 @@ a.collection-tagline:hover {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* ===== Admin orders: a new order must be confirmed first ===== */
+.admin-row-unconfirmed > td {
+  background: #fffbeb;
+}
+
+.admin-row-unconfirmed > td:first-child {
+  box-shadow: inset 4px 0 0 #f59e0b;
+}
+
+.admin-pending-badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.admin-confirm-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.admin-confirm-btn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  background: #16a34a;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.admin-confirm-btn:hover {
+  background: #15803d;
+}
+
+.admin-confirm-cancel {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #b91c1c;
+  font-size: 11px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Confirm Order: the admin's own black and gold instead of green */
+.admin-confirm-btn {
+  background: #111;
+  color: #f5e6c4;
+  border: 1px solid #c9a45c;
+  letter-spacing: 0.3px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.admin-confirm-btn:hover {
+  background: #c9a45c;
+  color: #111;
+}
+
+/* ===== Admin: order details as a full page (Back returns to the list) ===== */
+.admin-order-page {
+  display: grid;
+  gap: 18px;
+}
+
+.admin-order-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px 20px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.admin-order-title {
+  flex: 1;
+  min-width: 160px;
+}
+
+.admin-order-title h1 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.admin-order-title p {
+  margin: 2px 0 0;
+}
+
+.admin-order-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-order-status .admin-pending-badge {
+  margin-top: 0;
+}
+
+.admin-back-btn {
+  padding: 9px 16px;
+  border: 1px solid #111;
+  border-radius: 8px;
+  background: #111;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.admin-back-btn:hover {
+  background: #c9a45c;
+  border-color: #c9a45c;
+  color: #111;
+}
+
+.admin-back-btn--bottom {
+  justify-self: start;
+}
+
+.admin-order-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.admin-order-card {
+  padding: 18px 20px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.admin-order-card h2 {
+  margin: 0 0 12px;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #8a6d2f;
+}
+
+.admin-order-card h3 {
+  margin: 18px 0 8px;
+  font-size: 14px;
+}
+
+.admin-order-slip img {
+  display: block;
+  width: 100%;
+  max-height: 520px;
+  object-fit: contain;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+.admin-order-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.admin-order-item {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.admin-order-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center top;
+  background: #f4f4f4;
+}
+
+.admin-order-item-noimg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 3 / 4;
+  background: #f4f4f4;
+  color: #999;
+  font-size: 13px;
+}
+
+.admin-order-item-info {
+  padding: 12px 14px 14px;
+}
+
+.admin-order-item-info h3 {
+  margin: 0 0 2px;
+  font-size: 15px;
+}
+
+.admin-order-item-info p {
+  margin: 0 0 10px;
+  font-size: 12px;
+}
+
+.admin-order-item-info dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.admin-order-item-info dt {
+  color: #888;
+}
+
+.admin-order-item-info dd {
+  margin: 0;
+  text-align: right;
+}
+
+@media (max-width: 900px) {
+  .admin-order-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-order-head {
+    padding: 12px 14px;
+  }
+
+  .admin-order-items {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .admin-order-item-info {
+    padding: 8px 10px 10px;
+  }
+
+  .admin-order-item-info h3 {
+    font-size: 13px;
+  }
+}
+
+/* ===== Admin on phones: each order is a card (no sideways scrolling); the order page head stacks ===== */
+@media (max-width: 640px) {
+  .admin-table-wrap {
+    overflow: visible;
+    background: none;
+    box-shadow: none;
+  }
+
+  .admin-table,
+  .admin-table tbody,
+  .admin-table tr,
+  .admin-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .admin-table thead {
+    display: none;
+  }
+
+  .admin-table tr {
+    position: relative;
+    margin-bottom: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    box-sizing: border-box;
+  }
+
+  .admin-table td {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 8px;
+    padding: 5px 0;
+    border: none;
+    box-sizing: border-box;
+  }
+
+  .admin-table td[data-label]::before {
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #999;
+    padding-top: 2px;
+  }
+
+  /* order number on top, larger */
+  .admin-table td.admin-cell-id {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 8px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .admin-table td.admin-cell-id::before {
+    display: none;
+  }
+
+  .admin-table td.admin-cell-id .admin-pending-badge {
+    margin-top: 0;
+  }
+
+  .admin-table td.admin-empty {
+    display: block;
+  }
+
+  .admin-table td.admin-empty::before {
+    display: none;
+  }
+
+  /* View: a full-width button at the bottom of the card */
+  .admin-table td.admin-cell-view {
+    display: block;
+    padding-top: 10px;
+  }
+
+  .admin-table td.admin-cell-view .admin-link {
+    display: block;
+    width: 100%;
+    padding: 9px;
+    border: 1px solid #111;
+    border-radius: 8px;
+    text-align: center;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .admin-confirm-box {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* waiting for confirmation: tinted card with an orange edge */
+  .admin-table tr.admin-row-unconfirmed {
+    background: #fffbeb;
+    box-shadow: inset 4px 0 0 #f59e0b, 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+
+  .admin-table tr.admin-row-unconfirmed > td,
+  .admin-table tr.admin-row-unconfirmed > td:first-child {
+    background: none;
+    box-shadow: none;
+  }
+
+  /* order page head: Back on its own line, then title and status */
+  .admin-order-head {
+    display: grid;
+    gap: 10px;
+  }
+
+  .admin-back-btn {
+    justify-self: start;
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+
+  .admin-order-title h1 {
+    font-size: 20px;
+  }
+
+  .admin-order-status {
+    flex-wrap: wrap;
+  }
+
+  .admin-order-card {
+    padding: 14px;
+  }
+}
+
+/* ===== Admin sidebar: Tools (Daily Entry, Backup) and the bottom quick links ===== */
+.admin-nav-icon {
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.admin-nav-go {
+  margin-left: auto;
+  font-size: 11px;
+  opacity: 0.55;
+}
+
+.admin-nav-link:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.admin-nav-bottom {
+  gap: 8px;
+}
+
+.admin-quick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #f2f2f2;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.admin-quick:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.admin-quick:hover .admin-quick-go {
+  transform: translate(2px, -2px);
+  opacity: 1;
+}
+
+.admin-quick:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.admin-quick-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.admin-quick-icon .admin-nav-icon {
+  opacity: 1;
+}
+
+.admin-quick-text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.admin-quick-text strong {
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.admin-quick-text small {
+  overflow: hidden;
+  color: #9a9a9a;
+  font-size: 10.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.admin-quick-go {
+  margin-left: auto;
+  font-size: 12px;
+  opacity: 0.6;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.admin-quick--gold {
+  border-color: rgba(201, 164, 92, 0.45);
+  background: linear-gradient(135deg, rgba(201, 164, 92, 0.2), rgba(201, 164, 92, 0.06));
+}
+
+.admin-quick--gold:hover {
+  border-color: #c9a45c;
+  background: linear-gradient(135deg, rgba(201, 164, 92, 0.3), rgba(201, 164, 92, 0.1));
+}
+
+.admin-quick--gold .admin-quick-icon {
+  background: #c9a45c;
+  color: #111;
+}
+
+.admin-quick--gold strong {
+  color: #f5e6c4;
+}
+
+.admin-nav-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.admin-nav-pair .admin-nav-link {
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 12px;
+}
+
+.admin-nav-pair .admin-nav-logout:hover {
+  background: rgba(255, 138, 128, 0.12);
+  color: #ffb3ab;
+}
+
+/* Phones/tablets: the sidebar is one scrolling row of pills */
+@media (max-width: 900px) {
+  .admin-quick {
+    flex: 0 0 auto;
+    width: auto;
+    padding: 5px 10px 5px 6px;
+    border-radius: 999px;
+  }
+
+  .admin-quick-icon {
+    flex-basis: 24px;
+    height: 24px;
+    border-radius: 50%;
+  }
+
+  .admin-quick-text small {
+    display: none;
+  }
+
+  .admin-nav-pair {
+    display: flex;
+    gap: 6px;
+  }
+
+  .admin-nav-go {
+    margin-left: 0;
+  }
+}
+
+/* Short laptop screens */
+@media (min-width: 901px) and (max-height: 760px) {
+  .admin-quick {
+    padding: 6px 8px;
+  }
+
+  .admin-quick-icon {
+    flex-basis: 26px;
+    height: 26px;
+  }
+
+  .admin-nav-bottom {
+    gap: 6px;
+  }
+}
+
+/* ===== New (unconfirmed) orders: a clear NEW tag next to the order number ===== */
+.admin-new-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  line-height: 1.4;
+  vertical-align: 2px;
+  box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5);
+  animation: admin-new-pulse 1.8s ease-out infinite;
+}
+
+.admin-order-status .admin-new-badge {
+  margin-left: 0;
+  vertical-align: middle;
+}
+
+@keyframes admin-new-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5); }
+  70% { box-shadow: 0 0 0 7px rgba(220, 38, 38, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+}
+
+@media print {
+  .admin-new-badge { animation: none; box-shadow: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-new-badge { animation: none; }
+}
+
+/* Quick links: the full name shows (it may wrap); on shorter laptop screens the
+   grey sub-line is dropped so the whole menu fits without scrolling */
+.admin-quick-text strong {
+  white-space: normal;
+  overflow: visible;
+}
+
+@media (min-width: 901px) and (max-height: 860px) {
+  .admin-quick-text small {
+    display: none;
+  }
+
+  .admin-quick {
+    padding: 6px 8px;
+  }
+
+  .admin-quick-icon {
+    flex-basis: 26px;
+    height: 26px;
+  }
+
+  .admin-nav-title {
+    margin: 10px 10px 3px;
+  }
+
+  .admin-nav-link {
+    padding: 5px 10px;
+  }
+
+  .admin-sidebar {
+    padding-top: 16px;
+    padding-bottom: 12px;
+  }
+
+  .admin-nav-bottom {
+    gap: 6px;
+    padding-top: 10px;
+  }
+}
+
+@media (max-width: 900px) {
+  .admin-quick-text strong {
+    white-space: nowrap;
+  }
+}

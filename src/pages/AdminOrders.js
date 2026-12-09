@@ -23,6 +23,22 @@ import '../App.css';
 // details and status updates. The admin login is kept for this browser tab only.
 
 
+// Small line icons for the admin sidebar
+const NAV_ICON_PATHS = {
+  globe: 'M12 3a9 9 0 100 18 9 9 0 000-18zm-9 9h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z',
+  book: 'M4 5.5A2.5 2.5 0 016.5 3H20v15H6.5A2.5 2.5 0 004 20.5v-15zM4 20.5A2.5 2.5 0 006.5 23H20v-5M8 7h8M8 11h6',
+  calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h3M8 17h3',
+  download: 'M12 3v12M7 10l5 5 5-5M4 17v3h16v-3',
+  refresh: 'M20 11a8 8 0 10-2.3 5.7M20 4v7h-7',
+  logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10'
+};
+const NavIcon = ({ name }) => (
+  <svg className="admin-nav-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+    strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={NAV_ICON_PATHS[name]} />
+  </svg>
+);
+
 const STATUS_LABELS = {
   new: 'New',
   confirmed: 'Confirmed',
@@ -30,6 +46,38 @@ const STATUS_LABELS = {
   delivered: 'Delivered',
   cancelled: 'Cancelled'
 };
+// A new order shows a Confirm button instead of the status list: it moves on only after it is confirmed
+function OrderStatusControl({ order, onChange }) {
+  if (order.status === 'new') {
+    const confirmOrder = () => {
+      if (window.confirm(`Confirm order #${order.id} of ${order.customer_name || 'this customer'}?\n\nThe customer gets an email that the order is confirmed.`)) {
+        onChange(order.id, 'confirmed');
+      }
+    };
+    const cancelOrder = () => {
+      if (window.confirm(`Cancel order #${order.id}?`)) onChange(order.id, 'cancelled');
+    };
+    return (
+      <div className="admin-confirm-box">
+        <button type="button" className="admin-confirm-btn" onClick={confirmOrder}>✓ Confirm Order</button>
+        <button type="button" className="admin-confirm-cancel" onClick={cancelOrder}>Cancel order</button>
+      </div>
+    );
+  }
+  return (
+    <select
+      className={`admin-status admin-status--${order.status}`}
+      value={order.status}
+      onChange={(event) => onChange(order.id, event.target.value)}
+      aria-label={`Status of order ${order.id}`}
+    >
+      {Object.entries(STATUS_LABELS).filter(([value]) => value !== 'new').map(([value, label]) => (
+        <option key={value} value={value}>{label}</option>
+      ))}
+    </select>
+  );
+}
+
 const EMPTY_FILTERS = {
   search: '',
   status: '',
@@ -100,6 +148,9 @@ const SlipImage = ({ orderId, login }) => {
     </a>
   );
 };
+
+// The order page shows pictures large, so ask the picture server for a wide copy
+const largeImage = (url) => (url ? url.replace(/([?&])width=\d+/, '$1width=1200') : url);
 
 const AdminOrders = () => {
   const navigate = useNavigate();
@@ -178,6 +229,50 @@ const AdminOrders = () => {
     },
     [login]
   );
+
+  // Backup: every order (all pages, all statuses) as one Excel-ready CSV file
+  const [backingUp, setBackingUp] = useState(false);
+  const takeBackup = async () => {
+    setBackingUp(true);
+    try {
+      const rows = [];
+      for (let p = 1; ; p += 1) {
+        const part = await request(`/admin/orders?page=${p}&pageSize=100&sort=oldest`);
+        rows.push(...(part.orders || []));
+        if (p >= (part.pages || 1)) break;
+      }
+      const columns = [
+        ['id', 'Order #'], ['created_at', 'Date'], ['status', 'Status'], ['customer_name', 'Customer'],
+        ['phone', 'Phone'], ['email', 'Email'], ['address', 'Address'], ['city', 'City'], ['country', 'Country'],
+        ['products', 'Products'], ['collections', 'Collections'], ['item_count', 'Pieces'], ['subtotal', 'Total Rs'],
+        ['bank_name', 'Bank'], ['reference_no', 'Reference No'], ['has_slip', 'Deposit slip'],
+        ['shipping_method', 'Shipping'], ['remarks', 'Remarks'], ['email_sent', 'Email sent'], ['updated_at', 'Last change']
+      ];
+      const cell = (key, value) => {
+        let text = value === null || value === undefined ? '' : value;
+        if (key === 'created_at' || key === 'updated_at') text = text ? new Date(text).toLocaleString('en-GB') : '';
+        if (key === 'has_slip' || key === 'email_sent') text = Number(value) ? 'Yes' : 'No';
+        if (key === 'status') text = STATUS_LABELS[value] || value || '';
+        return `"${String(text).replace(/"/g, '""')}"`;
+      };
+      const csv = [columns.map(([, label]) => `"${label}"`).join(',')]
+        .concat(rows.map((row) => columns.map(([key]) => cell(key, row[key])).join(',')))
+        .join('\r\n');
+      const stamp = new Date().toLocaleString('sv-SE').slice(0, 16).replace(' ', '_').replace(':', '-');
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+      link.download = `Khurram-Studio-Orders-Backup-${stamp}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+      setNotice({ ok: true, text: `Backup downloaded: ${rows.length} orders.` });
+    } catch (err) {
+      setNotice({ ok: false, text: `Backup failed: ${err.message}` });
+    } finally {
+      setBackingUp(false);
+    }
+  };
 
   const logOut = useCallback((message = '') => {
     markAdminViewing(false);
@@ -366,13 +461,31 @@ const AdminOrders = () => {
     }
   };
 
+  const [listScroll, setListScroll] = useState(0);
   const openDetails = async (orderId) => {
     try {
-      setOpenOrder(await request(`/admin/orders/${orderId}`));
+      const order = await request(`/admin/orders/${orderId}`);
+      setListScroll(window.scrollY);
+      setOpenOrder(order);
+      window.history.pushState({ ...(window.history.state || {}), adminOrder: orderId }, '');
+      window.scrollTo(0, 0);
     } catch (err) {
       setError(err.message);
     }
   };
+  // Back (on the page or in the browser) closes the order page and returns to the same place in the list
+  const closeOrderPage = () => {
+    if (window.history.state && window.history.state.adminOrder) window.history.back();
+    else setOpenOrder(null);
+  };
+  useEffect(() => {
+    const onPop = () => setOpenOrder(null);
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+  useEffect(() => {
+    if (!openOrder) window.scrollTo(0, listScroll);
+  }, [openOrder]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!login && passwordMode) {
     return (
@@ -505,34 +618,64 @@ const AdminOrders = () => {
           >
             Sale Discounts
           </button>
+
+          <p className="admin-nav-title">Tools</p>
+          <button
+            type="button"
+            className="admin-nav-link admin-nav-tool"
+            onClick={() => openAccounts(`${ACCOUNTS_URL.replace(/\/$/, '')}/?view=day-book`)}
+            disabled={!ACCOUNTS_URL}
+          >
+            <NavIcon name="calendar" />
+            Daily Entry
+            <span className="admin-nav-go" aria-hidden="true">↗</span>
+          </button>
+          <button type="button" className="admin-nav-link admin-nav-tool" onClick={takeBackup} disabled={backingUp}>
+            <NavIcon name="download" />
+            {backingUp ? 'Taking backup…' : 'Backup'}
+          </button>
         </nav>
 
         <div className="admin-nav-bottom">
           <button
             type="button"
-            className="admin-nav-link"
+            className="admin-quick"
             onClick={() => {
               markAdminViewing(true);
               navigate('/');
             }}
           >
-            View website ↗
+            <span className="admin-quick-icon" aria-hidden="true"><NavIcon name="globe" /></span>
+            <span className="admin-quick-text">
+              <strong>View website</strong>
+              <small>Open the shop</small>
+            </span>
+            <span className="admin-quick-go" aria-hidden="true">↗</span>
           </button>
-          {ACCOUNTS_URL ? (
-            <button type="button" className="admin-nav-link admin-nav-accounts" onClick={() => openAccounts()}>
-              Khurram Studio Accounts ↗
+          <button
+            type="button"
+            className="admin-quick admin-quick--gold"
+            onClick={() => openAccounts()}
+            disabled={!ACCOUNTS_URL}
+            title={ACCOUNTS_URL ? undefined : 'Link coming soon'}
+          >
+            <span className="admin-quick-icon" aria-hidden="true"><NavIcon name="book" /></span>
+            <span className="admin-quick-text">
+              <strong>Khurram Studio Accounts</strong>
+              <small>Purchases, sales, stock</small>
+            </span>
+            <span className="admin-quick-go" aria-hidden="true">↗</span>
+          </button>
+          <div className="admin-nav-pair">
+            <button type="button" className="admin-nav-link" onClick={loadOrders} disabled={loading}>
+              <NavIcon name="refresh" />
+              {loading ? 'Refreshing…' : 'Refresh'}
             </button>
-          ) : (
-            <button type="button" className="admin-nav-link admin-nav-accounts" disabled title="Link coming soon">
-              Khurram Studio Accounts
+            <button type="button" className="admin-nav-link admin-nav-logout" onClick={logOutButton}>
+              <NavIcon name="logout" />
+              Log out
             </button>
-          )}
-          <button type="button" className="admin-nav-link" onClick={loadOrders} disabled={loading}>
-            {loading ? 'Refreshing…' : 'Refresh'}
-          </button>
-          <button type="button" className="admin-nav-link admin-nav-logout" onClick={logOutButton}>
-            Log out
-          </button>
+          </div>
         </div>
         <button
           type="button"
@@ -550,7 +693,7 @@ const AdminOrders = () => {
       {view === 'scale' && <AdminScale request={request} />}
       {['sales', 'products', 'collections', 'cities'].includes(view) && <AdminReports request={request} section={view} />}
       {view === 'orders' && (
-      <>
+      <div hidden={Boolean(openOrder)}>
       <div className="admin-topbar">
         <div>
           <p className="admin-eyebrow">Admin Dashboard</p>
@@ -657,46 +800,41 @@ const AdminOrders = () => {
                   </tr>
                 )}
                 {data.orders.map((order) => (
-                  <tr key={order.id}>
-                    <td>#{order.id}</td>
-                    <td className="admin-cell-date">{formatDate(order.created_at)}</td>
-                    <td className="admin-cell-customer">
+                  <tr key={order.id} className={order.status === 'new' ? 'admin-row-unconfirmed' : undefined}>
+                    <td className="admin-cell-id" data-label="Order">
+                      #{order.id}
+                      {order.status === 'new' && <span className="admin-new-badge">NEW</span>}
+                      {order.status === 'new' && <div className="admin-pending-badge">Confirm pending</div>}
+                    </td>
+                    <td className="admin-cell-date" data-label="Date">{formatDate(order.created_at)}</td>
+                    <td className="admin-cell-customer" data-label="Customer">
                       <div className="admin-customer">{order.customer_name}</div>
                       <a className="admin-muted admin-contact" href={`tel:${order.phone}`}>{order.phone}</a>
                       <a className="admin-muted admin-contact" href={`mailto:${order.email}`}>{order.email}</a>
                     </td>
-                    <td className="admin-cell-address">
+                    <td className="admin-cell-address" data-label="Address">
                       <div>{order.address}</div>
                       <div className="admin-muted">{[order.city, order.country].filter(Boolean).join(', ')}</div>
                       {order.remarks && <div className="admin-remarks" title="Remarks">“{order.remarks}”</div>}
                     </td>
-                    <td className="admin-cell-products">
+                    <td className="admin-cell-products" data-label="Products">
                       {(order.products || '').split('\n').filter(Boolean).map((line) => (
                         <div key={line}>{line}</div>
                       ))}
                       <div className="admin-muted">{order.collections || ''}</div>
                     </td>
-                    <td className="admin-cell-payment">
+                    <td className="admin-cell-payment" data-label="Payment">
                       <div>{order.bank_name || '-'}</div>
                       {order.reference_no && <div className="admin-muted">Ref: {order.reference_no}</div>}
                       <div className={order.has_slip ? 'admin-slip-yes' : 'admin-slip-no'}>
                         {order.has_slip ? '✓ Slip attached' : 'No slip'}
                       </div>
                     </td>
-                    <td className="admin-money">{formatMoney(order.subtotal)}</td>
-                    <td>
-                      <select
-                        className={`admin-status admin-status--${order.status}`}
-                        value={order.status}
-                        onChange={(event) => changeStatus(order.id, event.target.value)}
-                        aria-label={`Status of order ${order.id}`}
-                      >
-                        {Object.entries(STATUS_LABELS).map(([value, label]) => (
-                          <option key={value} value={value}>{label}</option>
-                        ))}
-                      </select>
+                    <td className="admin-money" data-label="Total">{formatMoney(order.subtotal)}</td>
+                    <td className="admin-cell-status" data-label="Status">
+                      <OrderStatusControl order={order} onChange={changeStatus} />
                     </td>
-                    <td>
+                    <td className="admin-cell-view">
                       <button type="button" className="admin-link" onClick={() => openDetails(order.id)}>
                         View
                       </button>
@@ -724,106 +862,105 @@ const AdminOrders = () => {
         </>
       )}
 
-      </>
+      </div>
       )}
 
       {openOrder && (
-        <div className="admin-drawer-backdrop" onClick={() => setOpenOrder(null)} role="presentation">
-          <aside className="admin-drawer" onClick={(event) => event.stopPropagation()} aria-label="Order details">
-            <div className="admin-drawer-head">
-              <h2>Order #{openOrder.id}</h2>
-              <button type="button" className="admin-close" onClick={() => setOpenOrder(null)} aria-label="Close">
-                ×
-              </button>
+        <article className="admin-order-page" aria-label={`Order ${openOrder.id}`}>
+          <div className="admin-order-head">
+            <button type="button" className="admin-back-btn" onClick={closeOrderPage}>← Back to orders</button>
+            <div className="admin-order-title">
+              <h1>Order #{openOrder.id}</h1>
+              <p className="admin-muted">{formatDate(openOrder.created_at)}</p>
             </div>
-            <p className="admin-muted">{formatDate(openOrder.created_at)}</p>
-            {notice && <p className={notice.ok ? 'admin-notice' : 'admin-error'}>{notice.text}</p>}
+            <div className="admin-order-status">
+              {openOrder.status === 'new' && <span className="admin-new-badge">NEW</span>}
+              {openOrder.status === 'new' && <span className="admin-pending-badge">Confirm pending</span>}
+              <OrderStatusControl order={openOrder} onChange={changeStatus} />
+            </div>
+          </div>
+          {notice && <p className={notice.ok ? 'admin-notice' : 'admin-error'}>{notice.text}</p>}
 
-            <dl className="admin-details">
-              <dt>Name</dt>
-              <dd>{openOrder.customer_name}</dd>
-              <dt>Phone</dt>
-              <dd><a href={`tel:${openOrder.phone}`}>{openOrder.phone}</a></dd>
-              <dt>Email</dt>
-              <dd><a href={`mailto:${openOrder.email}`}>{openOrder.email}</a></dd>
-              <dt>Address</dt>
-              <dd>{openOrder.address}, {openOrder.city}, {openOrder.country}</dd>
-              {openOrder.remarks && (
-                <>
-                  <dt>Remarks</dt>
-                  <dd>{openOrder.remarks}</dd>
-                </>
+          <div className="admin-order-grid">
+            <section className="admin-order-card">
+              <h2>Customer</h2>
+              <dl className="admin-details">
+                <dt>Name</dt>
+                <dd>{openOrder.customer_name}</dd>
+                <dt>Phone</dt>
+                <dd><a href={`tel:${openOrder.phone}`}>{openOrder.phone}</a></dd>
+                <dt>Email</dt>
+                <dd><a href={`mailto:${openOrder.email}`}>{openOrder.email}</a></dd>
+                <dt>Address</dt>
+                <dd>{openOrder.address}, {openOrder.city}, {openOrder.country}</dd>
+                {openOrder.remarks && (
+                  <>
+                    <dt>Remarks</dt>
+                    <dd>{openOrder.remarks}</dd>
+                  </>
+                )}
+              </dl>
+            </section>
+
+            <section className="admin-order-card">
+              <h2>Payment</h2>
+              <dl className="admin-details">
+                <dt>Bank</dt>
+                <dd>{openOrder.bank_name || '-'}</dd>
+                <dt>Reference No</dt>
+                <dd>{openOrder.reference_no || '-'}</dd>
+                <dt>Email sent</dt>
+                <dd>{openOrder.email_sent ? 'Yes' : 'No'}</dd>
+                <dt>Subtotal</dt>
+                <dd><strong>{formatMoney(openOrder.subtotal)}</strong></dd>
+              </dl>
+              <h3>Deposit slip</h3>
+              {openOrder.has_slip ? (
+                <div className="admin-order-slip">
+                  <SlipImage orderId={openOrder.id} login={login} />
+                </div>
+              ) : (
+                <p className="admin-muted">No deposit slip attached.</p>
               )}
-              <dt>Status</dt>
-              <dd>
-                <select
-                  className={`admin-status admin-status--${openOrder.status}`}
-                  value={openOrder.status}
-                  onChange={(event) => changeStatus(openOrder.id, event.target.value)}
-                >
-                  {Object.entries(STATUS_LABELS).map(([value, label]) => (
-                    <option key={value} value={value}>{label}</option>
-                  ))}
-                </select>
-              </dd>
-              <dt>Email sent</dt>
-              <dd>{openOrder.email_sent ? 'Yes' : 'No'}</dd>
-              <dt>Bank</dt>
-              <dd>{openOrder.bank_name || '-'}</dd>
-              <dt>Reference No</dt>
-              <dd>{openOrder.reference_no || '-'}</dd>
-            </dl>
+            </section>
+          </div>
 
-            <h3>Deposit slip</h3>
-            {openOrder.has_slip ? (
-              <SlipImage orderId={openOrder.id} login={login} />
-            ) : (
-              <p className="admin-muted">No deposit slip attached.</p>
-            )}
-
-            <h3>Items</h3>
-            <table className="admin-items">
-              <thead>
-                <tr>
-                  <th>Product</th>
-                  <th>Size</th>
-                  <th>Qty</th>
-                  <th>Price</th>
-                  <th>Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {openOrder.items.map((item) => (
-                  <tr key={item.id}>
-                    <td>
-                      <div className="admin-item">
-                        {itemImage(item) ? (
-                          <a href={itemImage(item)} target="_blank" rel="noreferrer" title="Open picture">
-                            <img className="admin-item-img" src={itemImage(item)} alt={item.title} loading="lazy" />
-                          </a>
-                        ) : (
-                          <span className="admin-item-img admin-item-img--empty" aria-hidden="true" />
-                        )}
-                        <div>
-                          <div>{item.title}</div>
-                          <div className="admin-muted">{[item.collection, item.sku].filter(Boolean).join(' · ')}</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td>{item.size || '-'}</td>
-                    <td>{item.quantity}</td>
-                    <td>{formatMoney(item.unit_price)}</td>
-                    <td>{formatMoney(item.line_total)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <section className="admin-order-card">
+            <h2>Items ({openOrder.items.length})</h2>
+            <div className="admin-order-items">
+              {openOrder.items.map((item) => {
+                const picture = itemImage(item);
+                return (
+                  <div className="admin-order-item" key={item.id}>
+                    {picture ? (
+                      <a href={largeImage(picture)} target="_blank" rel="noreferrer" title="Open full size picture">
+                        <img src={largeImage(picture)} alt={item.title} />
+                      </a>
+                    ) : (
+                      <span className="admin-order-item-noimg" aria-hidden="true">No picture</span>
+                    )}
+                    <div className="admin-order-item-info">
+                      <h3>{item.title}</h3>
+                      <p className="admin-muted">{[item.collection, item.sku].filter(Boolean).join(' · ')}</p>
+                      <dl>
+                        <dt>Size</dt><dd>{item.size || '-'}</dd>
+                        <dt>Qty</dt><dd>{item.quantity}</dd>
+                        <dt>Price</dt><dd>{formatMoney(item.unit_price)}</dd>
+                        <dt>Total</dt><dd><strong>{formatMoney(item.line_total)}</strong></dd>
+                      </dl>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
             <div className="admin-drawer-total">
               <span>Subtotal</span>
               <strong>{formatMoney(openOrder.subtotal)}</strong>
             </div>
-          </aside>
-        </div>
+          </section>
+
+          <button type="button" className="admin-back-btn admin-back-btn--bottom" onClick={closeOrderPage}>← Back to orders</button>
+        </article>
       )}
       </section>
     </div>
