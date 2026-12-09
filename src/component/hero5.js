@@ -12,7 +12,7 @@ const heroCategories = [
   {
     title: 'Bridal Dresses',
     image:
-      'https://www.deepakperwani.com/images/thumbs/0014282_3346.jpeg',
+      'https://cdn.shopify.com/s/files/1/0620/8788/9062/files/FX-26V1-14-A.jpg?width=1200',
     path: '/bridal'
   },
   {
