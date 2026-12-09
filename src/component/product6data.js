@@ -10,9 +10,9 @@ export const product6Items = [
     title: 'Aurora',
     description: 'Elegant design with premium fabric and sophisticated styling.',
     image:
-      'https://www.deepakperwani.com/images/thumbs/0009486_drs1137.jpeg',
+      'https://www.deepakperwani.com/images/thumbs/0012337_3058.jpeg',
     gallery: [
-      'https://www.deepakperwani.com/images/thumbs/0009486_drs1137.jpeg',
+      'https://www.deepakperwani.com/images/thumbs/0012337_3058.jpeg',
       ...sharedGalleryImages
     ],
     price: 'Rs.110,000',

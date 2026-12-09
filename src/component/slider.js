@@ -1,39 +1,45 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import '../App.css';
 
-// image: wide picture for computers; mobileImage (optional): tall picture for phones
+// image, image2: two tall (portrait) pictures of the same dress.
+// Computers: both stand side by side on the right, the words on the left. Phones: image fills the screen.
 const slides = [
   {
     id: 'formal-sale',
-    headline: 'Discover New Formal Arrivals',
+    tag: 'Formal Collection',
+    headline: 'New Formal Arrivals',
     subheadline: 'Handcrafted silhouettes designed to shine at every celebration.',
-    image: 'https://www.deepakperwani.com/images/thumbs/0010724_2.jpeg',
-    imageFit: 'cover',
-    mobileImage: 'https://www.deepakperwani.com/images/thumbs/0014180_3332.jpeg'
+    image: 'https://cdn.shopify.com/s/files/1/0620/8788/9062/files/D-1B-A_46eead4e-0d4d-46f2-a5fd-7f1ee1a1f39d.jpg?width=1000',
+    image2: 'https://cdn.shopify.com/s/files/1/0620/8788/9062/files/D-1B-B_c1b5b3ea-75a9-49ff-9c99-99f94c0aed2c.jpg?width=1000',
+    path: '/formal'
   },
   {
     id: 'bridal-elegance',
+    tag: 'Bridal 2026',
     headline: 'Bespoke Bridal Couture',
     subheadline: 'Curated gowns tailored to your story and every timeless moment.',
-    image: 'https://www.deepakperwani.com/images/thumbs/0010526_4.jpeg',
-    imageFit: 'cover',
-    mobileImage: 'https://www.deepakperwani.com/images/thumbs/0014204_3335.jpeg'
+    image: 'https://cdn.shopify.com/s/files/1/0620/8788/9062/files/EX-26V1-07-A.jpg?width=1000',
+    image2: 'https://cdn.shopify.com/s/files/1/0620/8788/9062/files/EX-26V1-07-B.jpg?width=1000',
+    path: '/bridal'
   },
   {
     id: 'custom-designs',
+    tag: 'Made to Order',
     headline: 'Design Your Dream Dress',
-    subheadline: 'Collaborate with our atelier to bring your signature vision to life.',
-    image: 'https://www.deepakperwani.com/images/thumbs/0010724_2.jpeg',
-    imageFit: 'cover',
-    mobileImage: 'https://www.deepakperwani.com/images/thumbs/0014229_3339.jpeg'
+    subheadline: 'Work with our atelier to bring your own vision to life.',
+    image: 'https://cdn.shopify.com/s/files/1/0620/8788/9062/files/EX-26V1-10-A.jpg?width=1000',
+    image2: 'https://cdn.shopify.com/s/files/1/0620/8788/9062/files/EX-26V1-10-B.jpg?width=1000',
+    path: '/custom'
   },
   {
     id: 'signature-couture',
-    headline: 'Signature Couture Capsule',
+    tag: 'Limited Edition',
+    headline: 'Signature Couture',
     subheadline: 'A limited-edition showcase of hand-beaded artistry.',
-    image: 'https://www.deepakperwani.com/images/thumbs/0011015_w.jpeg',
-    imageFit: 'cover',
-    mobileImage: 'https://www.deepakperwani.com/images/thumbs/0014276_3345.jpeg'
+    image: 'https://cdn.shopify.com/s/files/1/0620/8788/9062/files/FX-26V1-10-A.jpg?width=1000',
+    image2: 'https://cdn.shopify.com/s/files/1/0620/8788/9062/files/FX-26V1-10-B.jpg?width=1000',
+    path: '/bridal'
   }
 ];
 
@@ -72,16 +78,16 @@ const Slider = () => {
   return (
     <section className="slider-section" aria-label="Featured highlights">
       <div className="slider-frame" style={{ '--slide-bg': `url(${activeSlide.image})` }}>
-        {/* mobileImage: a tall picture for phones (fills the screen); without it phones show the whole wide picture */}
-        <picture key={activeSlide.id}>
-          {activeSlide.mobileImage && <source media="(max-width: 768px)" srcSet={activeSlide.mobileImage} />}
-          <img
-            src={activeSlide.image}
-            alt={activeSlide.headline}
-            className={`slider-image${activeSlide.mobileImage ? ' has-mobile' : ''}`}
-            style={{ objectFit: activeSlide.imageFit || 'cover' }}
-          />
-        </picture>
+        <div className="slider-pics" key={activeSlide.id}>
+          <img src={activeSlide.image} alt={activeSlide.headline} className="slider-image" />
+          {activeSlide.image2 && <img src={activeSlide.image2} alt="" className="slider-image slider-image--second" />}
+        </div>
+        <div className="slider-text" key={`text-${activeSlide.id}`}>
+          {activeSlide.tag && <p className="slider-tag">{activeSlide.tag}</p>}
+          <h2 className="slider-title">{activeSlide.headline}</h2>
+          <p className="slider-description">{activeSlide.subheadline}</p>
+          <Link to={activeSlide.path} className="slider-shop-btn">Shop Now</Link>
+        </div>
         <div className="slider-overlay">
           <div className="slider-controls">
             {items.map((slide, index) => (

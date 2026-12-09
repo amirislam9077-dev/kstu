@@ -36,7 +36,7 @@ function ProductCard({ image, title, subtitle, details, logo, imageFit, productI
 const Product6 = forwardRef((props, ref) => {
   const cards = [
     {
-      image: 'https://www.deepakperwani.com/images/thumbs/0009486_drs1137.jpeg',
+      image: 'https://www.deepakperwani.com/images/thumbs/0012337_3058.jpeg',
       title: 'Aurora',
       subtitle: 'Rs.110,000.',
       details: '',
